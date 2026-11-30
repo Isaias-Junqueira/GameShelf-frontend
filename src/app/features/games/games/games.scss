@@ -1,0 +1,320 @@
+.page-description {
+  margin: 0.6rem 0 0;
+  color: var(--text-muted);
+}
+
+.content-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.form-panel,
+.list-panel {
+  min-width: 0;
+  padding: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(25, 27, 32, 0.88);
+}
+
+.panel-heading,
+.list-heading {
+  margin-bottom: 1.25rem;
+}
+
+.panel-heading h2,
+.list-heading h2 {
+  margin: 0.35rem 0 0;
+  font-size: 1.25rem;
+}
+
+.list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.count {
+  display: grid;
+  min-width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-hover);
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+label {
+  margin-top: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--background);
+  color: var(--text);
+}
+
+input:focus,
+select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.16);
+}
+
+input::placeholder {
+  color: #777e8a;
+}
+
+.field-error {
+  color: #ff9a9a;
+}
+
+.form-actions,
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.form-actions {
+  margin-top: 0.6rem;
+}
+
+.button {
+  min-height: 2.45rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.button.primary {
+  background: var(--primary);
+  color: white;
+}
+
+.button.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.button.secondary {
+  border-color: var(--border);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.button.danger {
+  border-color: rgba(255, 107, 107, 0.25);
+  background: rgba(255, 107, 107, 0.1);
+  color: #ff9a9a;
+}
+
+.button.compact {
+  min-height: 2.2rem;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.feedback {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.feedback.error {
+  border-color: rgba(255, 107, 107, 0.4);
+  background: rgba(255, 107, 107, 0.08);
+  color: #ffb0b0;
+}
+
+.feedback.success {
+  border-color: rgba(81, 207, 102, 0.35);
+  background: rgba(81, 207, 102, 0.08);
+  color: #8ce99a;
+}
+
+.form-note,
+.list-state {
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.form-note p {
+  margin: 0;
+}
+
+.list-state h3,
+.list-state p {
+  margin: 0.4rem 0 0;
+}
+
+.state-mark {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  margin: 0 auto 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-hover);
+  color: var(--primary-hover);
+  font-weight: 900;
+}
+
+.game-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.game-card {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(16, 17, 20, 0.55);
+}
+
+.game-mark {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  flex: 0 0 2.8rem;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--primary), #4c35aa);
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.game-details {
+  min-width: 0;
+}
+
+.card-actions {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.game-details h3,
+.game-details p {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-details h3 {
+  font-size: 0.98rem;
+}
+
+.game-details p {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.playtime-panel {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: minmax(100px, 0.7fr) minmax(100px, 1fr) auto;
+  align-items: end;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(25, 27, 32, 0.65);
+}
+
+.playtime-total {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.playtime-total span,
+.playtime-input label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.playtime-total strong {
+  font-size: 1rem;
+}
+
+.playtime-input {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.playtime-input input {
+  min-height: 2.2rem;
+  padding: 0.4rem 0.55rem;
+}
+
+.playtime-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+@media (max-width: 900px) {
+  .content-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .game-card {
+    grid-template-columns: 2.8rem minmax(0, 1fr);
+  }
+
+  .game-details {
+    grid-column: 2;
+  }
+
+  .card-actions {
+    grid-column: 2;
+    grid-row: auto;
+    padding-left: 0;
+  }
+
+  .playtime-panel {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,12 +1,200 @@
 <section class="page-header">
   <div>
-    <span class="eyebrow">BIBLIOTECA</span>
-    <h1>Jogos</h1>
+    <span class="eyebrow">YOUR COLLECTION</span>
+    <h1>Games</h1>
+    <p class="page-description">
+      Keep track of your games and manually record play time. Hours are saved only in this browser.
+    </p>
   </div>
 </section>
 
-<section class="empty-state">
-  <span class="empty-icon">GG</span>
-  <h2>Nenhum jogo carregado</h2>
-  <p>Os dados serão carregados da API Spring Boot.</p>
-</section>
+@if (gamesError()) {
+  <p class="feedback error" role="alert">{{ gamesError() }}</p>
+}
+@if (studiosError()) {
+  <p class="feedback error" role="alert">{{ studiosError() }}</p>
+}
+@if (playtimeError()) {
+  <p class="feedback error" role="alert">{{ playtimeError() }}</p>
+}
+@if (successMessage()) {
+  <p class="feedback success" role="status">{{ successMessage() }}</p>
+}
+
+<div class="content-layout">
+  <section class="form-panel" aria-labelledby="game-form-title">
+    <div class="panel-heading">
+      <span class="eyebrow">{{ editingGameId() === null ? 'NEW ENTRY' : 'EDIT ENTRY' }}</span>
+      <h2 id="game-form-title">
+        {{ editingGameId() === null ? 'Add a game' : 'Edit game' }}
+      </h2>
+    </div>
+
+    @if (loadingStudios()) {
+      <p class="form-note" role="status">Loading studios...</p>
+    } @else if (studiosError()) {
+      <div class="form-note">
+        <p>Studios could not be loaded. The game form is unavailable.</p>
+      </div>
+    } @else if (studios().length === 0) {
+      <div class="form-note">
+        <p>Add a studio before adding a game.</p>
+        <a class="button secondary link-button" routerLink="/studios">Go to studios</a>
+      </div>
+    } @else {
+      <form [formGroup]="gameForm" (ngSubmit)="saveGame()">
+        <label for="game-title">Game title</label>
+        <input
+          id="game-title"
+          formControlName="title"
+          maxlength="160"
+          placeholder="e.g. The Legend of Zelda"
+        />
+        @if (gameForm.controls.title.touched && gameForm.controls.title.invalid) {
+          <small class="field-error">
+            @if (gameForm.controls.title.hasError('maxlength')) {
+              Title must be 160 characters or fewer.
+            } @else {
+              Enter a game title.
+            }
+          </small>
+        }
+
+        <label for="release-year">Release year</label>
+        <input
+          id="release-year"
+          type="number"
+          formControlName="releaseYear"
+          min="1950"
+          max="2100"
+          placeholder="e.g. 2024"
+        />
+        @if (gameForm.controls.releaseYear.touched && gameForm.controls.releaseYear.invalid) {
+          <small class="field-error">
+            @if (gameForm.controls.releaseYear.hasError('min') ||
+                 gameForm.controls.releaseYear.hasError('max')) {
+              Enter a year from 1950 to 2100.
+            } @else {
+              Enter a release year.
+            }
+          </small>
+        }
+
+        <label for="game-studio">Studio</label>
+        <select id="game-studio" formControlName="studioId">
+          <option [ngValue]="null" disabled>Select a studio</option>
+          @for (studio of studios(); track studio.id) {
+            <option [ngValue]="studio.id">{{ studio.name }}</option>
+          }
+        </select>
+        @if (gameForm.controls.studioId.touched && gameForm.controls.studioId.invalid) {
+          <small class="field-error">Select a studio.</small>
+        }
+
+        <div class="form-actions">
+          <button class="button primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : editingGameId() === null ? 'Add game' : 'Save changes' }}
+          </button>
+          @if (editingGameId() !== null) {
+            <button class="button secondary" type="button" (click)="cancelEditing()" [disabled]="saving()">
+              Cancel
+            </button>
+          }
+        </div>
+      </form>
+    }
+  </section>
+
+  <section class="list-panel" aria-labelledby="game-list-title">
+    <div class="list-heading">
+      <div>
+        <span class="eyebrow">LIBRARY</span>
+        <h2 id="game-list-title">All games</h2>
+      </div>
+      <span class="count">{{ games().length }}</span>
+    </div>
+
+    @if (loadingGames()) {
+      <div class="list-state" role="status">Loading games...</div>
+    } @else if (games().length === 0) {
+      <div class="list-state empty">
+        <span class="state-mark">GG</span>
+        <h3>No games yet</h3>
+        <p>Add your first game using the form.</p>
+      </div>
+    } @else {
+      <div class="game-list">
+        @for (game of games(); track game.id) {
+          <article class="game-card">
+            <span class="game-mark">{{ game.title.charAt(0).toUpperCase() }}</span>
+            <div class="game-details">
+              <h3>{{ game.title }}</h3>
+              <p>{{ game.studioName }} <span aria-hidden="true">·</span> {{ game.releaseYear }}</p>
+            </div>
+            <div class="playtime-panel">
+              <div class="playtime-total">
+                <span>Time played</span>
+                <strong>{{ playtimeHours()[game.id] ?? 0 }} h</strong>
+              </div>
+              <div class="playtime-input">
+                <label [for]="'playtime-' + game.id">Hours</label>
+                <input
+                  [id]="'playtime-' + game.id"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  placeholder="0"
+                  [value]="playtimeInput(game.id)"
+                  (input)="updatePlaytimeDraft(game.id, $event)"
+                  [disabled]="!playtimeStorageReady()"
+                />
+              </div>
+              <div class="playtime-actions">
+                <button
+                  class="button secondary compact"
+                  type="button"
+                  (click)="savePlaytime(game.id)"
+                  [disabled]="!playtimeStorageReady()"
+                  [attr.aria-label]="'Save play time for ' + game.title"
+                >
+                  Save time
+                </button>
+                @if (playtimeHours()[game.id] !== undefined) {
+                  <button
+                    class="button secondary compact"
+                    type="button"
+                    (click)="clearPlaytime(game.id)"
+                    [disabled]="!playtimeStorageReady()"
+                    [attr.aria-label]="'Clear play time for ' + game.title"
+                  >
+                    Clear
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="card-actions">
+              <button
+                class="button secondary compact"
+                type="button"
+                (click)="editGame(game)"
+                [disabled]="saving() || deletingId() !== null"
+                [attr.aria-label]="'Edit ' + game.title"
+              >
+                Edit
+              </button>
+              <button
+                class="button danger compact"
+                type="button"
+                (click)="deleteGame(game)"
+                [disabled]="deletingId() !== null || saving()"
+                [attr.aria-label]="'Delete ' + game.title"
+              >
+                {{ deletingId() === game.id ? 'Deleting...' : 'Delete' }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>

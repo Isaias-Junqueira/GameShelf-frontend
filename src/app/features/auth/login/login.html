@@ -1,0 +1,65 @@
+<section class="login-page">
+  <div class="login-orbit orbit-one"></div>
+  <div class="login-orbit orbit-two"></div>
+
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark">GS</span>
+      <span>GameShelf</span>
+    </div>
+
+    <div class="login-heading">
+      <span class="eyebrow">YOUR PERSONAL LIBRARY</span>
+      <h1>Welcome back</h1>
+      <p>Sign in to manage your games and studios.</p>
+    </div>
+
+    @if (errorMessage) {
+      <p class="login-error" role="alert">{{ errorMessage }}</p>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="submit()">
+      <label for="username">Username</label>
+      <input
+        id="username"
+        type="text"
+        formControlName="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+      />
+      @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+        <small class="field-error">Enter your username.</small>
+      }
+
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        <button
+          class="visibility-button"
+          type="button"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        >
+          {{ showPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+        <small class="field-error">Enter your password.</small>
+      }
+
+      <button class="sign-in-button" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Signing in...' : 'Sign in' }}
+      </button>
+    </form>
+
+    <p class="login-footnote">Demo account · username: <strong>demo</strong></p>
+  </div>
+
+  <p class="login-caption">A home for the games you love.</p>
+</section>

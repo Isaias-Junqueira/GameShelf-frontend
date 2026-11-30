@@ -38,7 +38,12 @@ npm run build
 
 ## API integration
 
-The frontend is prepared to consume:
+The app has a demo login page and CRUD screens for studios and games. Sign in
+with username `demo` and the demo password entered when the backend starts.
+There is no public registration. All demo sessions share the same library.
+
+The Angular app sends session cookies and CSRF tokens to the backend. The API
+must be running before signing in. The frontend consumes:
 
 ```text
 GET    http://localhost:8080/api/studios
@@ -53,3 +58,8 @@ DELETE http://localhost:8080/api/games/{id}
 ```
 
 The Spring Boot backend must allow CORS for `http://localhost:4200`.
+
+## Manual play time
+
+Game cards allow entering and saving play time in the current browser using
+`localStorage`. This is not sent to the API or stored in PostgreSQL.

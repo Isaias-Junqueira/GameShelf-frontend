@@ -1,6 +1,13 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/login/login').then((module) => module.Login),
+  },
   {
     path: '',
     pathMatch: 'full',
@@ -8,6 +15,7 @@ export const routes: Routes = [
   },
   {
     path: 'studios',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/studios/studios/studios').then(
         (module) => module.Studios,
@@ -15,6 +23,7 @@ export const routes: Routes = [
   },
   {
     path: 'games',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/games/games/games').then(
         (module) => module.Games,

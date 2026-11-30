@@ -1,29 +1,51 @@
-<div class="app-shell">
-  <aside class="sidebar">
-    <a class="brand" routerLink="/studios">
-      <span class="brand-mark">GS</span>
-      <span>GameShelf</span>
-    </a>
-
-    <nav class="navigation" aria-label="Main navigation">
-      <a
-        routerLink="/studios"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        Estúdios
+@if (auth.isAuthenticated()) {
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" routerLink="/studios">
+        <span class="brand-mark">GS</span>
+        <span>GameShelf</span>
       </a>
-      <a
-        routerLink="/games"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        Jogos
-      </a>
-    </nav>
-  </aside>
 
-  <main class="main-content">
+      <nav class="navigation" aria-label="Main navigation">
+        <a
+          routerLink="/studios"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Studios
+        </a>
+        <a
+          routerLink="/games"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Games
+        </a>
+      </nav>
+
+      <div class="account-panel">
+        <span class="account-label">SIGNED IN AS</span>
+        <strong>{{ auth.currentUser()?.username }}</strong>
+        <button
+          class="logout-button"
+          type="button"
+          (click)="logout()"
+          [disabled]="loggingOut()"
+        >
+          {{ loggingOut() ? 'Signing out...' : 'Sign out' }}
+        </button>
+        @if (auth.errorMessage()) {
+          <p class="logout-error" role="alert">{{ auth.errorMessage() }}</p>
+        }
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <main class="auth-content">
     <router-outlet />
   </main>
-</div>
+}

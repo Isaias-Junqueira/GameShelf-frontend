@@ -1,44 +1,126 @@
 <section class="page-header">
   <div>
-    <span class="eyebrow">CATÁLOGO</span>
-    <h1>Estúdios</h1>
+    <span class="eyebrow">YOUR COLLECTION</span>
+    <h1>Studios</h1>
+    <p class="page-description">Manage the studios behind your favorite games.</p>
   </div>
 </section>
 
-@if (loading()) {
-  <section class="state-card" role="status">
-    <span class="state-icon">GS</span>
-    <p>Loading studios...</p>
-  </section>
-}
-
 @if (errorMessage()) {
-  <section class="state-card error" role="alert">
-    <span class="state-icon">!</span>
-    <p>{{ errorMessage() }}</p>
-  </section>
+  <p class="feedback error" role="alert">{{ errorMessage() }}</p>
+}
+@if (successMessage()) {
+  <p class="feedback success" role="status">{{ successMessage() }}</p>
 }
 
-@if (!loading() && !errorMessage() && studios().length === 0) {
-  <section class="state-card">
-    <span class="state-icon">GS</span>
-    <h2>No studios yet</h2>
-    <p>Studio registration will be added in the next step.</p>
-  </section>
-}
+<div class="content-layout">
+  <section class="form-panel" aria-labelledby="studio-form-title">
+    <div class="panel-heading">
+      <span class="eyebrow">{{ editingStudioId() === null ? 'NEW ENTRY' : 'EDIT ENTRY' }}</span>
+      <h2 id="studio-form-title">
+        {{ editingStudioId() === null ? 'Add a studio' : 'Edit studio' }}
+      </h2>
+    </div>
 
-@if (!loading() && studios().length > 0) {
-  <section class="studio-grid" aria-label="Studios">
-    @for (studio of studios(); track studio.id) {
-      <article class="studio-card">
-        <span class="studio-initial">
-          {{ studio.name.charAt(0).toUpperCase() }}
-        </span>
-        <div>
-          <h2>{{ studio.name }}</h2>
-          <p>{{ studio.country }}</p>
-        </div>
-      </article>
+    <form [formGroup]="studioForm" (ngSubmit)="saveStudio()">
+      <label for="studio-name">Studio name</label>
+      <input
+        id="studio-name"
+        formControlName="name"
+        maxlength="120"
+        placeholder="e.g. Studio Ghibli"
+        autocomplete="organization"
+      />
+      @if (studioForm.controls.name.touched && studioForm.controls.name.invalid) {
+        <small class="field-error">
+          @if (studioForm.controls.name.hasError('maxlength')) {
+            Name must be 120 characters or fewer.
+          } @else {
+            Enter a studio name.
+          }
+        </small>
+      }
+
+      <label for="studio-country">Country</label>
+      <input
+        id="studio-country"
+        formControlName="country"
+        maxlength="80"
+        placeholder="e.g. Japan"
+        autocomplete="country-name"
+      />
+      @if (studioForm.controls.country.touched && studioForm.controls.country.invalid) {
+        <small class="field-error">
+          @if (studioForm.controls.country.hasError('maxlength')) {
+            Country must be 80 characters or fewer.
+          } @else {
+            Enter a country.
+          }
+        </small>
+      }
+
+      <div class="form-actions">
+        <button class="button primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : editingStudioId() === null ? 'Add studio' : 'Save changes' }}
+        </button>
+        @if (editingStudioId() !== null) {
+          <button class="button secondary" type="button" (click)="cancelEditing()" [disabled]="saving()">
+            Cancel
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="list-panel" aria-labelledby="studio-list-title">
+    <div class="list-heading">
+      <div>
+        <span class="eyebrow">LIBRARY</span>
+        <h2 id="studio-list-title">All studios</h2>
+      </div>
+      <span class="count">{{ studios().length }}</span>
+    </div>
+
+    @if (loading()) {
+      <div class="list-state" role="status">Loading studios...</div>
+    } @else if (studios().length === 0) {
+      <div class="list-state empty">
+        <span class="state-mark">GS</span>
+        <h3>No studios yet</h3>
+        <p>Add your first studio using the form.</p>
+      </div>
+    } @else {
+      <div class="studio-list">
+        @for (studio of studios(); track studio.id) {
+          <article class="studio-card">
+            <span class="studio-initial">{{ studio.name.charAt(0).toUpperCase() }}</span>
+            <div class="studio-details">
+              <h3>{{ studio.name }}</h3>
+              <p>{{ studio.country }}</p>
+            </div>
+            <div class="card-actions">
+              <button
+                class="button secondary compact"
+                type="button"
+                (click)="editStudio(studio)"
+                [disabled]="saving() || deletingId() !== null"
+                [attr.aria-label]="'Edit ' + studio.name"
+              >
+                Edit
+              </button>
+              <button
+                class="button danger compact"
+                type="button"
+                (click)="deleteStudio(studio)"
+                [disabled]="deletingId() !== null || saving()"
+                [attr.aria-label]="'Delete ' + studio.name"
+              >
+                {{ deletingId() === studio.id ? 'Deleting...' : 'Delete' }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
     }
   </section>
-}
+</div>
