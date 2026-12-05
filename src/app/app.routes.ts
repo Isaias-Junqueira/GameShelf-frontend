@@ -5,6 +5,14 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
+    data: { mode: 'login' },
+    loadComponent: () =>
+      import('./features/auth/login/login').then((module) => module.Login),
+  },
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    data: { mode: 'register' },
     loadComponent: () =>
       import('./features/auth/login/login').then((module) => module.Login),
   },

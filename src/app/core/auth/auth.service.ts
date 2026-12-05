@@ -1,7 +1,12 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AuthenticatedUser, CsrfTokenResponse, LoginRequest } from '../models/auth.model';
+import {
+  AuthenticatedUser,
+  CsrfTokenResponse,
+  LoginRequest,
+  RegisterRequest,
+} from '../models/auth.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -53,6 +58,30 @@ export class AuthService {
         this.errorMessage.set('The username or password is incorrect.');
       } else {
         this.errorMessage.set('Could not sign in. Check that the backend is running and try again.');
+      }
+      return false;
+    }
+  }
+
+  async register(credentials: RegisterRequest): Promise<boolean> {
+    this.errorMessage.set('');
+
+    try {
+      await this.refreshCsrfToken();
+      const user = await firstValueFrom(
+        this.http.post<AuthenticatedUser>(`${this.apiUrl}/register`, credentials),
+      );
+      await this.refreshCsrfToken();
+      this.setCurrentUser(user);
+      return true;
+    } catch (error) {
+      this.setCurrentUser(null);
+      if (error instanceof HttpErrorResponse && error.status === 409) {
+        this.errorMessage.set('That username is already taken. Choose another one.');
+      } else if (error instanceof HttpErrorResponse && error.status === 400) {
+        this.errorMessage.set('Check the username and password requirements and try again.');
+      } else {
+        this.errorMessage.set('Could not create your account. Check that the backend is running.');
       }
       return false;
     }

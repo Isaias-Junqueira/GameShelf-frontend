@@ -10,14 +10,28 @@
 
     <div class="login-heading">
       <span class="eyebrow">YOUR PERSONAL LIBRARY</span>
-      <h1>Welcome back</h1>
-      <p>Sign in to manage your games and studios.</p>
+      <h1>{{ isRegister() ? 'Create your account' : 'Welcome back' }}</h1>
+      <p>
+        {{ isRegister()
+          ? 'Create a private library to manage your games and studios.'
+          : 'Sign in to manage your games and studios.' }}
+      </p>
     </div>
+
+    <nav class="auth-tabs" aria-label="Account access">
+      <a routerLink="/login" routerLinkActive="active" [attr.aria-current]="!isRegister() ? 'page' : null">
+        Sign in
+      </a>
+      <a routerLink="/register" routerLinkActive="active" [attr.aria-current]="isRegister() ? 'page' : null">
+        Create account
+      </a>
+    </nav>
 
     @if (errorMessage) {
       <p class="login-error" role="alert">{{ errorMessage }}</p>
     }
 
+    @if (!isRegister()) {
     <form [formGroup]="loginForm" (ngSubmit)="submit()">
       <label for="username">Username</label>
       <input
@@ -59,6 +73,62 @@
     </form>
 
     <p class="login-footnote">Demo account · username: <strong>demo</strong></p>
+    } @else {
+    <form [formGroup]="registerForm" (ngSubmit)="submit()">
+      <label for="register-username">Username</label>
+      <input
+        id="register-username"
+        type="text"
+        formControlName="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+      />
+      @if (registerForm.controls.username.touched && registerForm.controls.username.invalid) {
+        <small class="field-error">Use 3–30 letters, numbers, underscores, or hyphens.</small>
+      }
+
+      <label for="register-password">Password</label>
+      <div class="password-field">
+        <input
+          id="register-password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="new-password"
+          (input)="clearPasswordMismatch()"
+        />
+        <button
+          class="visibility-button"
+          type="button"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        >
+          {{ showPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+        <small class="field-error">Use a password between 12 and 72 characters.</small>
+      }
+
+      <label for="confirm-password">Confirm password</label>
+      <input
+        id="confirm-password"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="confirmPassword"
+        autocomplete="new-password"
+        (input)="clearPasswordMismatch()"
+      />
+      @if (passwordMismatch()) {
+        <small class="field-error" role="alert">Passwords do not match.</small>
+      }
+
+      <button class="sign-in-button" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Creating account...' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="login-footnote">Your games and studios are private to your account.</p>
+    }
   </div>
 
   <p class="login-caption">A home for the games you love.</p>
