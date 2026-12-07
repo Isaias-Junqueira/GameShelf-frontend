@@ -389,6 +389,47 @@ select:focus-visible {
   }
 }
 
+.login-success {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(82, 196, 128, 0.3);
+  border-radius: 10px;
+  background: rgba(82, 196, 128, 0.08);
+  color: #a7e8ba;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.secondary-button {
+  min-height: 2.75rem;
+  border: 1px solid rgba(145, 120, 255, 0.35);
+  border-radius: 11px;
+  background: rgba(124, 92, 255, 0.1);
+  color: #ddd5ff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.secondary-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.resend-form {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(170, 176, 186, 0.12);
+}
+
+.login-footnote a {
+  color: var(--primary-hover);
+  text-decoration: none;
+}
+
+.login-footnote a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 900px) {
   .content-layout {
     grid-template-columns: 1fr;

@@ -184,6 +184,7 @@ input:focus {
 }
 
 .sign-in-button {
+  display: grid;
   min-height: 3rem;
   margin-top: 0.65rem;
   border: 0;
@@ -192,6 +193,8 @@ input:focus {
   color: white;
   cursor: pointer;
   font-weight: 800;
+  place-items: center;
+  text-decoration: none;
   transition:
     filter 160ms ease,
     transform 160ms ease;

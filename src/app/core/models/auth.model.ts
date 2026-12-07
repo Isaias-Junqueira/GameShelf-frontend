@@ -12,4 +12,14 @@ export interface LoginRequest {
   password: string;
 }
 
-export type RegisterRequest = LoginRequest;
+export interface RegisterRequest extends LoginRequest {
+  email: string;
+}
+
+export interface ResendVerificationRequest {
+  email: string;
+}
+
+export interface LegacyEmailRequest extends LoginRequest {
+  email: string;
+}

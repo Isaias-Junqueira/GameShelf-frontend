@@ -17,6 +17,19 @@ export const routes: Routes = [
       import('./features/auth/login/login').then((module) => module.Login),
   },
   {
+    path: 'recover-account',
+    data: { mode: 'legacy-email' },
+    loadComponent: () =>
+      import('./features/auth/login/login').then((module) => module.Login),
+  },
+  {
+    path: 'verify-email',
+    loadComponent: () =>
+      import('./features/auth/verify-email/verify-email').then(
+        (module) => module.VerifyEmail,
+      ),
+  },
+  {
     path: '',
     pathMatch: 'full',
     redirectTo: 'studios',

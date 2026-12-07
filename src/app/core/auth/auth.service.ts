@@ -4,8 +4,10 @@ import { firstValueFrom } from 'rxjs';
 import {
   AuthenticatedUser,
   CsrfTokenResponse,
+  LegacyEmailRequest,
   LoginRequest,
   RegisterRequest,
+  ResendVerificationRequest,
 } from '../models/auth.model';
 import { environment } from '../../../environments/environment';
 
@@ -20,6 +22,8 @@ export class AuthService {
   readonly isAuthenticated = signal(false);
   readonly ready = signal(false);
   readonly errorMessage = signal('');
+  readonly successMessage = signal('');
+  readonly needsVerification = signal(false);
 
   private csrfHeaderName = 'X-XSRF-TOKEN';
   private csrfTokenValue: string | null = null;
@@ -43,6 +47,8 @@ export class AuthService {
 
   async login(credentials: LoginRequest): Promise<boolean> {
     this.errorMessage.set('');
+    this.successMessage.set('');
+    this.needsVerification.set(false);
 
     try {
       await this.refreshCsrfToken();
@@ -54,7 +60,10 @@ export class AuthService {
       return true;
     } catch (error) {
       this.setCurrentUser(null);
-      if (error instanceof HttpErrorResponse && error.status === 401) {
+      if (error instanceof HttpErrorResponse && error.status === 403) {
+        this.needsVerification.set(true);
+        this.errorMessage.set('Confirm your email address before signing in.');
+      } else if (error instanceof HttpErrorResponse && error.status === 401) {
         this.errorMessage.set('The username or password is incorrect.');
       } else {
         this.errorMessage.set('Could not sign in. Check that the backend is running and try again.');
@@ -65,24 +74,86 @@ export class AuthService {
 
   async register(credentials: RegisterRequest): Promise<boolean> {
     this.errorMessage.set('');
+    this.successMessage.set('');
 
     try {
       await this.refreshCsrfToken();
-      const user = await firstValueFrom(
-        this.http.post<AuthenticatedUser>(`${this.apiUrl}/register`, credentials),
+      await firstValueFrom(
+        this.http.post<void>(`${this.apiUrl}/register`, credentials),
       );
-      await this.refreshCsrfToken();
-      this.setCurrentUser(user);
+      this.successMessage.set(
+        `We sent a confirmation link to ${credentials.email}. Confirm your email before signing in.`,
+      );
       return true;
     } catch (error) {
-      this.setCurrentUser(null);
       if (error instanceof HttpErrorResponse && error.status === 409) {
-        this.errorMessage.set('That username is already taken. Choose another one.');
+        this.errorMessage.set('That username or email is already in use.');
       } else if (error instanceof HttpErrorResponse && error.status === 400) {
         this.errorMessage.set('Check the username and password requirements and try again.');
+      } else if (error instanceof HttpErrorResponse && error.status === 503) {
+        this.errorMessage.set('Email delivery is unavailable. Please try again later.');
       } else {
         this.errorMessage.set('Could not create your account. Check that the backend is running.');
       }
+      return false;
+    }
+  }
+
+  async resendVerification(request: ResendVerificationRequest): Promise<boolean> {
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    try {
+      await this.refreshCsrfToken();
+      await firstValueFrom(
+        this.http.post<void>(`${this.apiUrl}/verification/resend`, request),
+      );
+      this.successMessage.set(
+        'If that address belongs to an unverified account, a new link will arrive shortly.',
+      );
+      return true;
+    } catch {
+      this.errorMessage.set('Could not request a new link. Please try again later.');
+      return false;
+    }
+  }
+
+  async verifyEmail(token: string): Promise<boolean> {
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    try {
+      await this.refreshCsrfToken();
+      await firstValueFrom(
+        this.http.post<void>(`${this.apiUrl}/verify-email`, { token }),
+      );
+      this.successMessage.set('Your email is confirmed. You can now sign in.');
+      return true;
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 400) {
+        this.errorMessage.set('This confirmation link is invalid or has expired.');
+      } else {
+        this.errorMessage.set('Could not confirm your email. Please try again later.');
+      }
+      return false;
+    }
+  }
+
+  async addEmailToLegacyAccount(request: LegacyEmailRequest): Promise<boolean> {
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    try {
+      await this.refreshCsrfToken();
+      await firstValueFrom(
+        this.http.post<void>(`${this.apiUrl}/legacy-email`, request),
+      );
+      this.successMessage.set(
+        'If the account details are eligible, a confirmation link will be sent to that address.',
+      );
+      return true;
+    } catch {
+      this.errorMessage.set('Could not submit the request. Check the information and try again.');
       return false;
     }
   }

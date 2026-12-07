@@ -1,0 +1,39 @@
+<section class="login-page">
+  <div class="login-orbit orbit-one"></div>
+  <div class="login-orbit orbit-two"></div>
+
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark">GS</span>
+      <span>GameShelf</span>
+    </div>
+
+    <div class="login-heading">
+      <span class="eyebrow">EMAIL CONFIRMATION</span>
+      <h1>Confirm your email</h1>
+      <p>Use the button below to activate your GameShelf account.</p>
+    </div>
+
+    @if (auth.errorMessage()) {
+      <p class="login-error" role="alert">{{ auth.errorMessage() }}</p>
+    }
+    @if (auth.successMessage()) {
+      <p class="login-success" role="status">{{ auth.successMessage() }}</p>
+      <a class="sign-in-button verify-sign-in" routerLink="/login">Go to sign in</a>
+    } @else {
+      <button
+        class="sign-in-button"
+        type="button"
+        [disabled]="!token() || submitting()"
+        (click)="confirm()"
+      >
+        {{ submitting() ? 'Confirming...' : 'Confirm email address' }}
+      </button>
+      @if (auth.errorMessage()) {
+        <p class="login-footnote"><a routerLink="/login">Back to sign in to request another link</a></p>
+      }
+    }
+  </div>
+
+  <p class="login-caption">A home for the games you love.</p>
+</section>

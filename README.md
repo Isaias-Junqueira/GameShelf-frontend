@@ -38,12 +38,26 @@ npm run build
 
 ## API integration
 
-The app has a demo login page and CRUD screens for studios and games. Sign in
-with username `demo` and the demo password entered when the backend starts.
-There is no public registration. All demo sessions share the same library.
+The app has login and account registration screens plus CRUD screens for
+studios and games. New accounts require a confirmed email before signing in;
+the confirmation message is available in the local Mailpit inbox at
+`http://localhost:8025`. Legacy accounts can attach and confirm an email at
+`/recover-account` without losing their library. The `demo` account remains
+available with the password entered when the backend starts.
+
+Start Mailpit from the backend repository with `docker compose up -d mailpit`
+before registering a local account.
 
 The Angular app sends session cookies and CSRF tokens to the backend. The API
 must be running before signing in. The frontend consumes:
+
+```text
+POST   http://localhost:8080/api/auth/register
+POST   http://localhost:8080/api/auth/verify-email
+POST   http://localhost:8080/api/auth/verification/resend
+POST   http://localhost:8080/api/auth/login
+POST   http://localhost:8080/api/auth/logout
+```
 
 ```text
 GET    http://localhost:8080/api/studios

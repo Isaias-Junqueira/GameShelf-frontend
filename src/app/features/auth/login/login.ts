@@ -11,13 +11,14 @@ import { AuthService } from '../../../core/auth/auth.service';
   templateUrl: './login.html',
 })
 export class Login implements OnInit {
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
   readonly submitting = signal(false);
   readonly showPassword = signal(false);
   readonly isRegister = signal(false);
+  readonly isLegacyEmail = signal(false);
   readonly passwordMismatch = signal(false);
 
   readonly loginForm = new FormGroup({
@@ -41,6 +42,10 @@ export class Login implements OnInit {
         Validators.pattern(/^[a-zA-Z0-9_-]+$/),
       ],
     }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+    }),
     password: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(12), Validators.maxLength(72)],
@@ -51,10 +56,40 @@ export class Login implements OnInit {
     }),
   });
 
+  readonly resendForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+    }),
+  });
+
+  readonly legacyEmailForm = new FormGroup({
+    username: new FormControl('', {
+      nonNullable: true,
+      validators: [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(30),
+        Validators.pattern(/^[a-zA-Z0-9_-]+$/),
+      ],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(72)],
+    }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+    }),
+  });
+
   ngOnInit(): void {
     this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
       this.isRegister.set(data['mode'] === 'register');
+      this.isLegacyEmail.set(data['mode'] === 'legacy-email');
       this.auth.errorMessage.set('');
+      this.auth.successMessage.set('');
+      this.auth.needsVerification.set(false);
       this.passwordMismatch.set(false);
     });
   }
@@ -64,30 +99,56 @@ export class Login implements OnInit {
   }
 
   async submit(): Promise<void> {
-    const form = this.isRegister() ? this.registerForm : this.loginForm;
+    const form = this.isLegacyEmail()
+      ? this.legacyEmailForm
+      : this.isRegister()
+        ? this.registerForm
+        : this.loginForm;
     if (form.invalid || this.submitting()) {
       form.markAllAsTouched();
       return;
     }
 
     this.submitting.set(true);
-    let signedIn: boolean;
-    if (this.isRegister()) {
-      const { username, password, confirmPassword } = this.registerForm.getRawValue();
-      this.passwordMismatch.set(password !== confirmPassword);
-      signedIn = password === confirmPassword
-        ? await this.auth.register({ username, password })
-        : false;
-      if (password !== confirmPassword) {
-        this.auth.errorMessage.set('');
+    try {
+      if (this.isLegacyEmail()) {
+        await this.auth.addEmailToLegacyAccount(this.legacyEmailForm.getRawValue());
+        return;
       }
-    } else {
-      signedIn = await this.auth.login(this.loginForm.getRawValue());
-    }
-    this.submitting.set(false);
 
-    if (signedIn) {
-      await this.router.navigateByUrl('/studios');
+      if (this.isRegister()) {
+        const { username, email, password, confirmPassword } = this.registerForm.getRawValue();
+        this.passwordMismatch.set(password !== confirmPassword);
+        if (password !== confirmPassword) {
+          return;
+        }
+        const registered = await this.auth.register({ username, email, password });
+        if (registered) {
+          this.resendForm.controls.email.setValue(email);
+        }
+        return;
+      }
+
+      const signedIn = await this.auth.login(this.loginForm.getRawValue());
+      if (signedIn) {
+        await this.router.navigateByUrl('/studios');
+      }
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  async resendVerification(): Promise<void> {
+    if (this.resendForm.invalid || this.submitting()) {
+      this.resendForm.markAllAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    try {
+      await this.auth.resendVerification(this.resendForm.getRawValue());
+    } finally {
+      this.submitting.set(false);
     }
   }
 
