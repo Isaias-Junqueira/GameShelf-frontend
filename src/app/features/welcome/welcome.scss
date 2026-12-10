@@ -1,0 +1,258 @@
+:host {
+  display: block;
+}
+
+.welcome-page {
+  position: relative;
+  display: grid;
+  min-height: calc(100vh - 4rem);
+  overflow: hidden;
+  place-items: center;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(114, 77, 255, 0.18), transparent 34rem),
+    #101116;
+}
+
+.pixel-grid,
+.scanlines {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pixel-grid {
+  opacity: 0.2;
+  background-image:
+    linear-gradient(rgba(141, 119, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(141, 119, 255, 0.11) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 76%);
+}
+
+.scanlines {
+  z-index: 0;
+  opacity: 0.1;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgba(255, 255, 255, 0.18) 4px
+  );
+}
+
+.welcome-content {
+  z-index: 1;
+  width: min(100% - 2rem, 900px);
+  padding: clamp(2rem, 7vw, 5rem) 1rem;
+  text-align: center;
+  animation: welcome-boot 700ms steps(8, end) both;
+}
+
+.welcome-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.7rem;
+  color: #b7aecf;
+  font-family: "Courier New", monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: #5af0b0;
+  box-shadow: 0 0 12px rgba(90, 240, 176, 0.8);
+  animation: dot-blink 1.4s steps(2, end) infinite;
+}
+
+.game-title {
+  position: relative;
+  margin: 0;
+  color: #f5f2ff;
+  font-family: "Courier New", monospace;
+  font-size: clamp(3rem, 12vw, 7.5rem);
+  font-weight: 900;
+  letter-spacing: -0.09em;
+  line-height: 0.98;
+  text-shadow:
+    4px 0 #875cff,
+    -3px 0 #30d9ed,
+    0 6px rgba(106, 66, 232, 0.7);
+  animation: title-glitch 5s steps(1, end) infinite;
+}
+
+.title-prefix {
+  color: #f5f2ff;
+}
+
+.title-accent {
+  color: #a795ff;
+}
+
+.welcome-copy {
+  max-width: 36rem;
+  margin: 1.7rem auto 0;
+  color: #a9a8b4;
+  font-size: clamp(1rem, 2.5vw, 1.18rem);
+  line-height: 1.7;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 2rem;
+}
+
+.welcome-button {
+  display: inline-flex;
+  min-width: 12rem;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.welcome-button:hover {
+  transform: translateY(-2px);
+}
+
+.welcome-button:focus-visible {
+  outline: 2px solid #55dceb;
+  outline-offset: 3px;
+}
+
+.welcome-button.primary {
+  background: linear-gradient(110deg, #7656fa, #9276ff);
+  box-shadow: 0 12px 32px rgba(100, 72, 231, 0.25);
+}
+
+.welcome-button.primary:hover {
+  box-shadow: 0 16px 38px rgba(100, 72, 231, 0.4);
+}
+
+.welcome-button.secondary {
+  border-color: rgba(179, 164, 255, 0.35);
+  background: rgba(28, 27, 38, 0.76);
+  color: #ded8ff;
+}
+
+.welcome-button.secondary:hover {
+  border-color: rgba(179, 164, 255, 0.7);
+  background: rgba(49, 42, 75, 0.72);
+}
+
+.button-icon {
+  font-size: 0.72rem;
+}
+
+.welcome-hint {
+  margin-top: 3rem;
+  color: #746d90;
+  font-family: "Courier New", monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.hint-cursor {
+  color: #a795ff;
+  animation: dot-blink 900ms steps(2, end) infinite;
+}
+
+.welcome-footer {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.75rem;
+  left: 1rem;
+  z-index: 1;
+  margin: 0;
+  color: #767b86;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+@keyframes welcome-boot {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes title-glitch {
+  0%,
+  91%,
+  95%,
+  100% {
+    transform: translate(0);
+  }
+
+  92% {
+    transform: translate(3px, -1px);
+  }
+
+  94% {
+    transform: translate(-3px, 1px);
+  }
+}
+
+@keyframes dot-blink {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 520px) {
+  .welcome-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: min(100%, 20rem);
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .welcome-button {
+    width: 100%;
+  }
+
+  .welcome-hint {
+    margin-top: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -58,9 +58,6 @@
 .login-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-size: 1rem;
-  font-weight: 800;
 }
 
 .brand-mark {
@@ -282,4 +279,5 @@ input:focus {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+
 }

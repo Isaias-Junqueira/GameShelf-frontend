@@ -430,6 +430,46 @@ select:focus-visible {
   text-decoration: underline;
 }
 
+.login-brand .pixel-wordmark {
+  color: #eeeaff;
+  font-family: "Courier New", monospace;
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.045em;
+  text-decoration: none;
+  text-shadow:
+    2px 0 #7c5cff,
+    -2px 0 #49d9e8,
+    0 2px #7c5cff;
+  animation: auth-wordmark-flicker 3.8s steps(1, end) infinite;
+}
+
+@keyframes auth-wordmark-flicker {
+  0%,
+  92%,
+  96%,
+  100% {
+    opacity: 1;
+    transform: translate(0);
+  }
+
+  93% {
+    opacity: 0.7;
+    transform: translate(2px, -1px);
+  }
+
+  95% {
+    opacity: 0.85;
+    transform: translate(-2px, 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-brand .pixel-wordmark {
+    animation: none;
+  }
+}
+
 @media (max-width: 900px) {
   .content-layout {
     grid-template-columns: 1fr;

@@ -24,6 +24,10 @@ cd C:\Users\netoi\IdeaProjects\gameshelf-frontend
 npm start
 ```
 
+The root URL opens the animated GameShelf welcome screen. **Login / Sign in**
+opens the login page; **Create account** opens registration. After a successful
+login, the app opens the studios library.
+
 Open:
 
 ```text

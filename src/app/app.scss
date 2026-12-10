@@ -28,26 +28,44 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
   color: var(--text);
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
   text-decoration: none;
 }
 
-.brand-mark {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 13px;
-  background: linear-gradient(145deg, #9b84ff, #6245e8);
-  box-shadow: 0 12px 28px rgba(93, 66, 223, 0.3);
-  color: #fff;
-  font-size: 0.92rem;
-  letter-spacing: -0.05em;
+.pixel-wordmark {
+  display: inline-block;
+  color: #eeeaff;
+  font-family: "Courier New", monospace;
+  font-size: clamp(1.05rem, 3vw, 1.3rem);
+  font-weight: 900;
+  letter-spacing: 0.045em;
+  line-height: 1.2;
+  text-decoration: none;
+  text-shadow:
+    2px 0 #7c5cff,
+    -2px 0 #49d9e8,
+    0 2px #7c5cff;
+  animation: pixel-flicker 3.8s steps(1, end) infinite;
+}
+
+@keyframes pixel-flicker {
+  0%,
+  92%,
+  96%,
+  100% {
+    opacity: 1;
+    transform: translate(0);
+  }
+
+  93% {
+    opacity: 0.7;
+    transform: translate(2px, -1px);
+  }
+
+  95% {
+    opacity: 0.85;
+    transform: translate(-2px, 1px);
+  }
 }
 
 .navigation {
@@ -175,6 +193,12 @@
 @media (max-width: 720px) {
   .app-shell {
     grid-template-columns: 1fr;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pixel-wordmark {
+      animation: none;
+    }
   }
 
   .sidebar {

@@ -3,6 +3,12 @@ import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 'welcome',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/welcome/welcome').then((module) => module.Welcome),
+  },
+  {
     path: 'login',
     canActivate: [guestGuard],
     data: { mode: 'login' },
@@ -32,7 +38,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'studios',
+    redirectTo: 'welcome',
   },
   {
     path: 'studios',
@@ -52,6 +58,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'studios',
+    redirectTo: 'welcome',
   },
 ];
